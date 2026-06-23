@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Amit Mukherjee — Building AI-powered products that solve real business problems.">
+  <title>Amit Mukherjee — AI Explorations</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Variables ─────────────────────────────────────────────────────────── */
+    :root {
+      --bg-primary:         #080d1a;
+      --bg-surface:         #0f1629;
+      --bg-card:            #141d35;
+      --accent-blue:        #3b82f6;
+      --accent-blue-bright: #60a5fa;
+      --accent-purple:      #8b5cf6;
+      --text-primary:       #f1f5f9;
+      --text-secondary:     #94a3b8;
+      --text-muted:         #475569;
+      --border:             rgba(59, 130, 246, 0.15);
+      --glow:               rgba(59, 130, 246, 0.08);
+    }
+
+    /* ── Reset ─────────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Navigation ────────────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      z-index: 100;
+      background: rgba(8, 13, 26, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .monogram {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--accent-blue);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .nav-name {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .linkedin-link {
+      display: flex;
+      align-items: center;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+      padding: 6px;
+      border-radius: 6px;
+    }
+
+    .linkedin-link:hover { color: var(--accent-blue-bright); }
+
+    /* ── Hero ──────────────────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 50% at 50% 40%,
+        rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Badge ─────────────────────────────────────────────────────────────── */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border: 1px solid rgba(59, 130, 246, 0.30);
+      background: rgba(59, 130, 246, 0.06);
+      border-radius: 100px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--accent-blue-bright);
+      letter-spacing: 0.03em;
+      margin-bottom: 32px;
+      opacity: 0;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent-blue);
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1;   transform: scale(1);   }
+      50%       { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    /* ── Hero text ─────────────────────────────────────────────────────────── */
+    .hero-name {
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      opacity: 0;
+    }
+
+    .hero-tagline {
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      font-weight: 300;
+      color: var(--text-secondary);
+      max-width: 500px;
+      line-height: 1.6;
+      opacity: 0;
+    }
+
+    /* ── Scroll indicator ──────────────────────────────────────────────────── */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--text-muted);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .scroll-indicator.visible { opacity: 1; }
+
+    .scroll-chevron {
+      display: block;
+      animation: chevronBounce 2s ease-in-out infinite;
+    }
+
+    @keyframes chevronBounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(7px); }
+    }
+
+    /* ── Section common ────────────────────────────────────────────────────── */
+    section { padding: 100px 0; }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .section-heading {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-bottom: 16px;
+    }
+
+    /* ── About ─────────────────────────────────────────────────────────────── */
+    .about .container { max-width: 900px; }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 48px;
+      align-items: start;
+      margin-top: 40px;
+    }
+
+    .about-text p {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.78;
+      margin-bottom: 20px;
+    }
+
+    .about-text p:last-child { margin-bottom: 0; }
+
+    .stats-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 16px;
+    }
+
+    .stat-item { text-align: center; }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      line-height: 1;
+      margin-bottom: 7px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* ── Products ──────────────────────────────────────────────────────────── */
+    .products { background: var(--bg-surface); }
+
+    .products-intro { max-width: 620px; margin-bottom: 48px; }
+
+    .products-subheading {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 360px));
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .product-card.active:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.40);
+    }
+
+    .product-card.inactive { opacity: 0.6; }
+
+    /* ── Card header ───────────────────────────────────────────────────────── */
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(59, 130, 246, 0.10);
+    }
+
+    .card-icon.purple { background: rgba(139, 92, 246, 0.10); }
+    .card-icon.teal   { background: rgba(20, 184, 166, 0.10); }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 0.70rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-live {
+      background: rgba(34, 197, 94, 0.10);
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.20);
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    .status-soon {
+      background: rgba(245, 158, 11, 0.10);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.20);
+    }
+
+    /* ── Card body ─────────────────────────────────────────────────────────── */
+    .product-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .product-category {
+      font-size: 0.70rem;
+      color: var(--text-muted);
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .product-description {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      flex: 1;
+      margin-bottom: 20px;
+    }
+
+    .feature-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 24px;
+    }
+
+    .tag {
+      font-size: 0.70rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.08);
+      color: var(--accent-blue-bright);
+      border: 1px solid rgba(59, 130, 246, 0.15);
+    }
+
+    /* ── CTA buttons ───────────────────────────────────────────────────────── */
+    .cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 44px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .cta-primary {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    .cta-primary:hover { background: var(--accent-blue-bright); }
+
+    .cta-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: default;
+    }
+
+    .demo-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+
+    .demo-note strong { color: var(--text-secondary); font-weight: 500; }
+
+    /* ── Footer ────────────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-brand-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .footer-tagline {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      text-align: right;
+    }
+
+    .footer-copyright {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Animations ────────────────────────────────────────────────────────── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.6s ease forwards;
+    }
+
+    /* Hero stagger delays */
+    .hero-badge.fade-in-up   { animation-delay: 0.1s; }
+    .hero-name.fade-in-up    { animation-delay: 0.2s; }
+    .hero-tagline.fade-in-up { animation-delay: 0.3s; }
+
+    /* Scroll sections start invisible */
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.01s; /* prevents FOUC on no-JS */
+    }
+
+    /* ── Responsive ────────────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .products-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .products-grid { grid-template-columns: 1fr; }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .footer-right { align-items: center; }
+    }
+
+    @media (max-width: 480px) {
+      .nav-name { display: none; }
+      .product-card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navigation ──────────────────────────────────────────────────────── -->
+  <nav aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a href="#" class="nav-brand" aria-label="Amit Mukherjee home">
+        <div class="monogram" aria-hidden="true">AM</div>
+        <span class="nav-name">Amit Mukherjee</span>
+      </a>
+      <a href="https://linkedin.com/in/amitavha"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="linkedin-link"
+         aria-label="LinkedIn profile — opens in new tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+        </svg>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ── Hero ────────────────────────────────────────────────────────────── -->
+  <section class="hero" aria-label="Introduction">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        AI &amp; Enterprise Technology
+      </div>
+
+      <h1 class="hero-name">Amit Mukherjee</h1>
+
+      <p class="hero-tagline">
+        Turning AI solutions into business outcomes
+      </p>
+    </div>
+
+    <div class="scroll-indicator" aria-hidden="true">
+      <svg class="scroll-chevron" width="24" height="24" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ── About ───────────────────────────────────────────────────────────── -->
+  <section class="about" id="about">
+    <div class="container">
+      <p class="section-label animate-on-scroll">About</p>
+      <h2 class="section-heading animate-on-scroll">
+        Building at the intersection of<br>AI and enterprise
+      </h2>
+
+      <div class="about-grid">
+        <div class="about-text animate-on-scroll">
+          <p>I build AI-powered products that solve real enterprise problems. With a career spanning Northern Trust, JPMorgan Chase, Citigroup, and PwC, I have led technology and AI initiatives across financial services at scale.</p>
+          <p>Below are a couple of the platforms I've built — each a production-grade system that automates a complex, document-heavy business process using modern AI, agentic workflows, and enterprise architecture patterns.</p>
+        </div>
+
+        <div class="stats-card animate-on-scroll">
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-number">20+</div>
+              <div class="stat-label">Years in Technology</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">4</div>
+              <div class="stat-label">Tier-1 Institutions</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">11</div>
+              <div class="stat-label">Workflow Stages Automated</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">2</div>
+              <div class="stat-label">AI Products Built</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Products ────────────────────────────────────────────────────────── -->
+  <section class="products" id="products">
+    <div class="container">
+      <div class="products-intro">
+        <p class="section-label animate-on-scroll">Selected Work</p>
+        <h2 class="section-heading animate-on-scroll">AI-Powered Enterprise Tools</h2>
+        <p class="products-subheading animate-on-scroll">
+          Production-grade platforms I designed and built end-to-end.
+        </p>
+      </div>
+
+      <div class="products-grid">
+
+        <!-- Immigration-Edge -->
+        <div class="product-card animate-on-scroll">
+          <div class="card-header">
+            <div class="card-icon purple" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                   stroke="#8b5cf6" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="product-name">Immigration-Edge</div>
+          <div class="product-category">AI-Enhanced Workflow Automation</div>
+          <p class="product-description">
+            An AI decision-intelligence platform for complex, document-heavy
+            regulatory workflows — a RAG-powered knowledge base, precedent
+            matching, and agentic workflow loops, built multi-tenant.
+          </p>
+          <div class="feature-tags">
+            <span class="tag">RAG + pgvector</span>
+            <span class="tag">AI Feedback Loop</span>
+            <span class="tag">Precedent Matching</span>
+            <span class="tag">Multi-Tenancy</span>
+          </div>
+        </div>
+
+        <!-- PortMax -->
+        <div class="product-card animate-on-scroll">
+          <div class="card-header">
+            <div class="card-icon teal" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                   stroke="#14b8a6" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6"  y1="20" x2="6"  y2="14"/>
+                <line x1="2"  y1="20" x2="22" y2="20"/>
+              </svg>
+            </div>
+          </div>
+          <div class="product-name">PortMax</div>
+          <div class="product-category">Personal Portfolio Intelligence</div>
+          <p class="product-description">
+            A goal-based portfolio-management platform — analytics,
+            quantitative models, and AI-powered recommendations, with bank
+            integrations, time-weighted returns, and an agentic advisor.
+          </p>
+          <div class="feature-tags">
+            <span class="tag">Goal-Based Planning</span>
+            <span class="tag">AI Recommendations</span>
+            <span class="tag">Portfolio Analytics</span>
+            <span class="tag">Household Finance</span>
+          </div>
+        </div>
+
+      </div><!-- /products-grid -->
+    </div>
+  </section>
+
+  <!-- ── Footer ──────────────────────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="monogram" aria-hidden="true">AM</div>
+        <div class="footer-brand-info">
+          <span class="nav-name">Amit Mukherjee</span>
+          <span class="footer-tagline">Turning AI solutions into business outcomes</span>
+        </div>
+      </div>
+
+      <div class="footer-right">
+        <a href="https://linkedin.com/in/amitavha"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="linkedin-link"
+           aria-label="LinkedIn profile">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+          </svg>
+        </a>
+        <span class="footer-copyright">© 2026 Amit Mukherjee</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ─────────────────────────────────────────────────────────── -->
+  <script>
+    // ── Hero entrance animations ─────────────────────────────────────────
+    // Trigger immediately on load; CSS handles the staggered animation-delay.
+    ['hero-badge', 'hero-name', 'hero-tagline'].forEach(function(cls) {
+      var el = document.querySelector('.' + cls);
+      if (el) el.classList.add('fade-in-up');
+    });
+
+    // Scroll indicator fades in after hero text is done (delay 0.8s + 0.6s duration)
+    setTimeout(function() {
+      var si = document.querySelector('.scroll-indicator');
+      if (si) si.classList.add('visible');
+    }, 1600);
+
+    // ── IntersectionObserver for scroll sections ──────────────────────────
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('fade-in-up');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+      document.querySelectorAll('.animate-on-scroll').forEach(function(el, i) {
+        // Gentle stagger: each element within the same viewport batch is 80ms apart
+        el.style.animationDelay = (i % 6 * 0.08) + 's';
+        observer.observe(el);
+      });
+    } else {
+      // Fallback: show everything immediately for browsers without IntersectionObserver
+      document.querySelectorAll('.animate-on-scroll').forEach(function(el) {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+    }
+  </script>
+
+</body>
+</html>
