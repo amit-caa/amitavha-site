@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Household Financial Planner — Amit Mukherjee</title>
+  <meta name="description" content="A free Excel workbook that projects a household's savings year by year to the early 90s, with real tax brackets, Social Security, healthcare, Roth conversions and India-side policies. Comes with invented sample data.">
+  <meta property="og:title" content="Household Financial Planner">
+  <meta property="og:description" content="Will your savings last? A free Excel workbook that checks it year by year. Download it with sample data and put in your own numbers.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://amitavha.com/planner/">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Same tokens as the home page */
+    :root {
+      color-scheme: dark;
+      --bg-primary:         #080d1a;
+      --bg-surface:         #0f1629;
+      --bg-card:            #141d35;
+      --accent-blue:        #3b82f6;
+      --accent-blue-bright: #60a5fa;
+      --text-primary:       #f1f5f9;
+      --text-secondary:     #94a3b8;
+      --text-muted:         #64748b;
+      --border:             rgba(59, 130, 246, 0.15);
+      --border-strong:      rgba(59, 130, 246, 0.30);
+      /* chart series (validated dark steps) */
+      --s1: #338ced;
+      --s2: #e76624;
+      --s3: #00a888;
+      --crit: #ff7070;
+      /* aliases used by the chart script */
+      --ink: #f1f5f9; --mute: #94a3b8; --panel: #0f1629; --line: rgba(148, 163, 184, 0.16);
+    }
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.15; color: var(--text-primary); }
+    h1 { font-size: clamp(2.1rem, 4vw, 2.9rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.08; }
+    h2 { font-size: 1.8rem; line-height: 1.3; margin-bottom: 12px; }
+    h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    p { margin: 0 0 12px; max-width: 68ch; }
+    a { color: inherit; }
+    .scroll { overflow-x: auto; }
+
+    /* Navigation (matches home page) */
+    .topnav {
+      position: fixed; top: 0; left: 0; right: 0; height: 64px; z-index: 100;
+      background: rgba(8, 13, 26, 0.85);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; height: 100%; display: flex; align-items: center; gap: 20px; }
+    .nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
+    .monogram {
+      width: 36px; height: 36px; border: 1.5px solid var(--accent-blue); border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700; color: var(--accent-blue); letter-spacing: 0.04em; flex-shrink: 0;
+    }
+    .nav-name { font-size: 0.95rem; font-weight: 500; color: var(--text-primary); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.9rem; }
+    .nav-links a { color: var(--text-secondary); text-decoration: none; padding: 10px 0; }
+    .nav-links a:hover { color: var(--accent-blue-bright); }
+    @media (max-width: 860px) { .nav-links { display: none; } }
+    @media (max-width: 480px) { .nav-name { display: none; } }
+
+    /* Layout */
+    .band { padding: clamp(56px, 8vw, 100px) 0; }
+    .band.alt { background: var(--bg-surface); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .section-label { font-size: 0.72rem; font-weight: 500; color: var(--text-muted); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 14px; }
+    .intro { color: var(--text-secondary); font-size: 1rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 10px 20px; border-radius: 8px;
+      font: 500 0.95rem/1.2 'Inter', sans-serif; text-decoration: none; cursor: pointer;
+      background: var(--accent-blue); color: #fff; border: 1px solid var(--accent-blue);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover { background: var(--accent-blue-bright); border-color: var(--accent-blue-bright); }
+    .btn.ghost { background: transparent; color: var(--text-secondary); border-color: var(--border-strong); }
+    .btn.ghost:hover { color: var(--text-primary); border-color: var(--accent-blue); }
+    .btn.small { min-height: 38px; padding: 8px 14px; font-size: 0.88rem; }
+    .btn:focus-visible, button:focus-visible, a:focus-visible, svg:focus-visible, summary:focus-visible { outline: 2px solid var(--accent-blue-bright); outline-offset: 3px; }
+
+    /* Hero */
+    .hero { padding-top: calc(64px + clamp(40px, 6vw, 80px)); position: relative; }
+    .hero::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 70% 45% at 30% 20%, rgba(59, 130, 246, 0.09) 0%, transparent 70%);
+    }
+    .hero .wrap { position: relative; display: grid; gap: clamp(28px, 4vw, 48px); grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 980px) { .hero .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; margin-bottom: 24px;
+      border: 1px solid var(--border-strong); background: rgba(59, 130, 246, 0.06); border-radius: 100px;
+      font-size: 0.78rem; font-weight: 500; color: var(--accent-blue-bright); letter-spacing: 0.03em;
+    }
+    .badge-dot { width: 6px; height: 6px; background: var(--accent-blue); border-radius: 50%; }
+    .lead { font-size: 1.05rem; font-weight: 300; color: var(--text-secondary); margin-top: 20px; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 16px; }
+    .fine { font-size: 0.85rem; color: var(--text-muted); }
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin-top: 28px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .stats div { text-align: center; }
+    .stats b { display: block; font-size: 2rem; font-weight: 700; color: var(--accent-blue); line-height: 1; margin-bottom: 7px; }
+    .stats span { display: block; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4; }
+
+    /* Chart panel */
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: clamp(16px, 2.4vw, 26px); }
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 14px; }
+    .seg button {
+      min-height: 44px; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-secondary);
+      font: 500 0.9rem/1.2 'Inter', sans-serif;
+    }
+    .seg button:hover { color: var(--text-primary); }
+    .seg button[aria-pressed=true] { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+    .desc { font-size: 0.92rem; color: var(--text-secondary); margin: 0 0 10px; }
+    .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .fig { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .fig span { display: block; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.35; }
+    .fig b { display: block; font-size: clamp(1.25rem, 2.4vw, 1.7rem); font-weight: 700; line-height: 1.15; margin-top: 4px; }
+    .fig b.bad { color: var(--crit); }
+    @media (max-width: 520px) { .figs { grid-template-columns: minmax(0, 1fr); } }
+    .chart { position: relative; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px 4px; }
+    #svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; color: var(--text-secondary); margin: 12px 2px 0; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .legend .dash { width: 18px; height: 0; border-top: 2px dashed var(--text-primary); border-radius: 0; vertical-align: 4px; }
+    #tip {
+      position: absolute; pointer-events: none; display: none; min-width: 170px;
+      background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 8px 10px; font-size: 0.8rem; line-height: 1.45; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    #tip b { font-size: 0.85rem; }
+    #tip .r { display: flex; justify-content: space-between; gap: 12px; }
+    #tip .r i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; font-weight: 500; min-height: 44px; display: flex; align-items: center; color: var(--text-secondary); }
+    summary:hover { color: var(--text-primary); }
+    table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { font-weight: 600; color: var(--text-secondary); }
+    .tbl { max-height: 320px; overflow: auto; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; }
+    .tbl th { position: sticky; top: 0; background: var(--bg-surface); }
+
+    /* Cards and steps */
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-top: 28px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .card p { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.65; margin: 0; }
+    .steps { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); margin-top: 28px; }
+    .step { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .step h3 { color: var(--accent-blue-bright); }
+    .step p { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.65; margin: 0; }
+    ol.go { margin: 22px 0 0; padding-left: 22px; display: grid; gap: 14px; }
+    ol.go li { padding-left: 4px; color: var(--accent-blue-bright); }
+    ol.go li b { display: block; color: var(--text-primary); font-weight: 600; }
+    ol.go li span { color: var(--text-secondary); font-size: 0.92rem; }
+    .facts { margin-top: 22px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 6px 20px; }
+    .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .facts div:last-child { border-bottom: 0; }
+    .facts div span { color: var(--text-secondary); }
+    .facts div b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+    .two { display: grid; gap: clamp(28px, 4vw, 56px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+    ul.lim { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+    ul.lim li { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; color: var(--text-secondary); font-size: 0.9rem; }
+    ul.lim li b { display: block; color: var(--text-primary); font-weight: 600; margin-bottom: 4px; }
+    .closing .wrap { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .closing p { margin: 0; color: var(--text-secondary); }
+
+    /* Footer (matches home page) */
+    footer { border-top: 1px solid var(--border); padding: 40px 0; }
+    .footer-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .footer-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .footer-brand-info { display: flex; flex-direction: column; gap: 3px; }
+    .footer-tagline, .footer-copyright { font-size: 0.78rem; color: var(--text-muted); }
+    .footer-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-align: right; }
+    .linkedin-link { display: flex; align-items: center; color: var(--text-secondary); text-decoration: none; padding: 6px; border-radius: 6px; }
+    .linkedin-link:hover { color: var(--accent-blue-bright); }
+    @media (max-width: 720px) {
+      .footer-inner { flex-direction: column; text-align: center; }
+      .footer-right { align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topnav" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a href="/" class="nav-brand" aria-label="Amit Mukherjee home">
+        <div class="monogram" aria-hidden="true">AM</div>
+        <span class="nav-name">Amit Mukherjee</span>
+      </a>
+      <div class="nav-links">
+        <a href="#how">How it works</a><a href="#inside">What's inside</a><a href="#start">Get started</a><a href="#limits">Limits</a>
+      </div>
+      <a class="btn small dl" href="Household_Financial_Planner_Sample.xlsx" download>Download</a>
+    </div>
+  </nav>
+
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <div class="hero-badge"><span class="badge-dot" aria-hidden="true"></span>Free Excel workbook</div>
+      <h1>Will your savings last? Check it year by year, in one Excel file.</h1>
+      <p class="lead">A free planning workbook for US households, including families with insurance policies, savings or property in India. You enter balances, pay, spending and life goals. It projects every year until your early 90s, with real tax brackets, Social Security, healthcare costs, Roth conversions and required withdrawals.</p>
+      <div class="cta">
+        <a class="btn dl" href="Household_Financial_Planner_Sample.xlsx" download>Download the spreadsheet</a>
+        <a class="btn ghost" href="#how">See how it works</a>
+      </div>
+      <p class="fine" id="dlnote">Excel workbook, about 160 KB. It opens filled with an invented sample household so you can explore before typing your own numbers.</p>
+      <p class="fine">No sign-up, no add-ins, no macros. Your numbers stay in your own copy of the file.</p>
+      <div class="stats">
+        <div><b>46</b><span>years projected, one row each</span></div>
+        <div><b>5</b><span>what-if cases from one dropdown</span></div>
+        <div><b>9</b><span>tabs, from net worth to tax tables</span></div>
+        <div><b>4,414</b><span>formulas you never need to edit</span></div>
+      </div>
+    </div>
+
+    <div class="panel" aria-labelledby="chartTitle">
+      <h3 id="chartTitle">Sample household: savings by account, in today's dollars</h3>
+      <div class="seg" id="seg" role="group" aria-label="What-if case"></div>
+      <p class="desc" id="desc"></p>
+      <div class="figs" id="figs"></div>
+      <div class="chart" id="chartBox">
+        <svg id="svg" tabindex="0" role="img" aria-label="Stacked area chart of the sample household's taxable, traditional and Roth balances from 2027 to 2072"></svg>
+        <div id="tip" role="status"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--s1)"></i>Taxable and cash</span>
+        <span><i style="background:var(--s2)"></i>Traditional 401(k) / IRA</span>
+        <span><i style="background:var(--s3)"></i>Roth</span>
+        <span id="baseKey" hidden><i class="dash"></i>Base plan total</span>
+      </div>
+      <p class="fine" style="margin-top:10px">Invented sample data, computed by the workbook itself. These buttons are the same what-if cases as the dropdown on its Start Here sheet.</p>
+      <details>
+        <summary>Show the numbers for this case</summary>
+        <div class="tbl"><table><thead><tr><th>Year</th><th>Ages (A / B)</th><th>Taxable</th><th>Traditional</th><th>Roth</th><th>Total</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="how">
+  <div class="wrap">
+    <p class="section-label">How it works</p>
+    <h2>Each year runs through the same five steps</h2>
+    <p class="intro">The Outlook sheet holds one row per year from 2027 to 2072. Every row repeats this loop, so you can follow any number back to where it came from.</p>
+    <div class="steps">
+      <div class="step"><h3>Money in</h3><p>Take-home pay while each of you works, including planned raises. Social Security from your chosen claiming ages, with an optional trust-fund cut. Annuity income and one-time inflows such as a home sale or a policy payout.</p></div>
+      <div class="step"><h3>Money out</h3><p>Your living budget, growing with inflation. Healthcare by phase: employer plan, then a pre-Medicare bridge, then Medicare. Long-term care, life insurance premiums and dated goals like college, cars and weddings.</p></div>
+      <div class="step"><h3>Tax</h3><p>Federal brackets indexed each year and New Jersey brackets, with 85% of Social Security taxable. Required withdrawals from 75 and Roth conversions up to the bracket you choose are taxed in the same calculation.</p></div>
+      <div class="step"><h3>Withdrawals</h3><p>A surplus is invested in the taxable account. A gap is drawn from taxable money first, then traditional accounts once you reach access age, then Roth.</p></div>
+      <div class="step"><h3>Growth and checks</h3><p>Each account grows at its own return. Any year that can't be paid is flagged, and a later recovery never hides an earlier shortfall.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="inside">
+  <div class="wrap">
+    <p class="section-label">What's inside</p>
+    <h2>Nine tabs, one engine</h2>
+    <p class="intro">You type only into the shaded input cells. Yellow cells are your figures; green cells are estimates worth a second look. Everything else is formulas.</p>
+    <div class="grid" id="tabs"></div>
+  </div>
+</section>
+
+<section class="band alt" id="features">
+  <div class="wrap">
+    <p class="section-label">Features</p>
+    <h2>What it handles that a quick calculator won't</h2>
+    <div class="grid" id="feats"></div>
+  </div>
+</section>
+
+<section class="band" id="start">
+  <div class="wrap two">
+    <div>
+      <p class="section-label">Get started</p>
+      <h2>Put in your own numbers in an evening</h2>
+      <p class="intro">Have last month's statements and your Social Security estimates from ssa.gov nearby.</p>
+      <ol class="go">
+        <li><b>Save one master copy</b><span>Keep it in your personal OneDrive, Google Drive or iCloud, not an employer account. Save a dated backup before big edits.</span></li>
+        <li><b>Start Here: set the shared assumptions</b><span>Inflation, pay growth, returns, the rupee rate and the year the projection starts (rows 54 to 63).</span></li>
+        <li><b>Net Worth and Cash Flow: replace the sample</b><span>Account balances by person, monthly take-home pay, retirement contributions and monthly spending by category.</span></li>
+        <li><b>Insurance and India Insurance</b><span>Cash values, premiums and the last premium year for each policy. India maturities go in rupees with a payout date.</span></li>
+        <li><b>Goals: include or exclude each event</b><span>Home upgrade, college, cars, weddings, mortgage payoff. Twenty open rows take anything else.</span></li>
+        <li><b>Outlook and Retirement Detail</b><span>Ages in 2026, retirement budget, claiming ages, last paycheck years, healthcare and long-term care.</span></li>
+        <li><b>Mark each sheet reviewed</b><span>Set each "reviewed?" cell to Yes. When every readiness cell says READY, the forecast runs. Then try the what-if dropdown.</span></li>
+      </ol>
+    </div>
+    <div id="sample">
+      <p class="section-label">Sample data</p>
+      <h2>About the sample household</h2>
+      <p class="intro">Every number in the download is made up. It is there to show how a filled-in plan behaves.</p>
+      <div class="facts" id="facts"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="limits">
+  <div class="wrap">
+    <p class="section-label">Limits</p>
+    <h2>What it doesn't do</h2>
+    <p class="intro">It is a planning tool, not financial, tax or legal advice. Test cautious assumptions before any big decision.</p>
+    <ul class="lim">
+      <li><b>One path, no market swings.</b> Returns are steady averages, so a crash right after you retire isn't modeled. Lower the return assumptions to stress-test.</li>
+      <li><b>New Jersey state tax only.</b> Living elsewhere, replace the state brackets on Retirement Detail or set them to zero.</li>
+      <li><b>Simplified tax.</b> No AMT, capital-gains detail, Medicare surcharges (IRMAA) or ACA subsidies. Taxable-account tax is a flat drag on its return.</li>
+      <li><b>No property or currency forecasts.</b> Home values, mortgage amortization and the rupee rate stay as entered.</li>
+      <li><b>Built for couples.</b> A single person can zero out the second column, but the labels assume two people.</li>
+      <li><b>Desktop Excel works best.</b> The phone app should open it, but the what-if dropdown hasn't been tested there.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band closing">
+  <div class="wrap">
+    <p>Free to use and share. The download is filled with invented sample data; replace it with your own. Not financial, tax or legal advice.</p>
+    <a class="btn dl" href="Household_Financial_Planner_Sample.xlsx" download>Download the spreadsheet</a>
+  </div>
+</section>
+
+  <footer>
+    <div class="footer-inner">
+      <a href="/" class="footer-brand">
+        <div class="monogram" aria-hidden="true">AM</div>
+        <div class="footer-brand-info">
+          <span class="nav-name">Amit Mukherjee</span>
+          <span class="footer-tagline">Turning AI solutions into business outcomes</span>
+        </div>
+      </a>
+      <div class="footer-right">
+        <a href="https://linkedin.com/in/amitavha" target="_blank" rel="noopener noreferrer" class="linkedin-link" aria-label="LinkedIn profile">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+          </svg>
+        </a>
+        <span class="footer-copyright">© 2026 Amit Mukherjee</span>
+      </div>
+    </div>
+  </footer>
+
+<script id="data" type="application/json">[{"id":"s1","name":"Base plan","desc":"Partner A works through 2039, Partner B through 2041.","fiYear":2042,"coreFi":3960,"end":2666,"gapYear":null,"rows":[[2027,48,46,298,547,77,0],[2028,49,47,367,616,84,0],[2029,50,48,479,687,91,0],[2030,51,49,564,758,99,0],[2031,52,50,693,832,106,0],[2032,53,51,827,907,114,0],[2033,54,52,962,984,122,0],[2034,55,53,1318,1062,130,0],[2035,56,54,1468,1143,138,0],[2036,57,55,1736,1225,146,0],[2037,58,56,1854,1309,155,0],[2038,59,57,2009,1395,164,0],[2039,60,58,2189,1483,173,0],[2040,61,59,2209,1545,182,0],[2041,62,60,2232,1609,192,0],[2042,63,61,2107,1522,331,0],[2043,64,62,1978,1433,474,0],[2044,65,63,1857,1340,622,0],[2045,66,64,1740,1253,767,0],[2046,67,65,1633,1161,918,0],[2047,68,66,1521,1066,1073,0],[2048,69,67,1434,989,1212,0],[2049,70,68,1389,947,1318,0],[2050,71,69,1342,904,1428,0],[2051,72,70,1293,859,1540,0],[2052,73,71,1242,813,1657,0],[2053,74,72,1190,765,1777,0],[2054,75,73,1147,787,1828,0],[2055,76,74,1102,810,1882,0],[2056,77,75,1083,801,1936,0],[2057,78,76,1063,792,1993,0],[2058,79,77,1043,781,2051,0],[2059,80,78,1029,770,2111,0],[2060,81,79,1014,757,2172,0],[2061,82,80,793,742,2235,0],[2062,83,81,563,727,2300,0],[2063,84,82,110,710,2367,0],[2064,85,83,0,516,2436,0],[2065,86,84,0,174,2507,0],[2066,87,85,0,93,2580,0],[2067,88,86,0,9,2656,0],[2068,89,87,0,0,2665,0],[2069,90,88,0,0,2667,0],[2070,91,89,0,0,2667,0],[2071,92,90,0,0,2667,0],[2072,93,91,0,0,2666,0]]},{"id":"s2","name":"A retires 2034","desc":"Partner A stops after 2034 (age 55). Partner B keeps the base plan.","fiYear":2042,"coreFi":2844,"end":177,"gapYear":null,"rows":[[2027,48,46,298,547,77,0],[2028,49,47,367,616,84,0],[2029,50,48,479,687,91,0],[2030,51,49,564,758,99,0],[2031,52,50,693,832,106,0],[2032,53,51,827,907,114,0],[2033,54,52,962,984,122,0],[2034,55,53,1318,1062,130,0],[2035,56,54,1296,1113,138,0],[2036,57,55,1391,1165,146,0],[2037,58,56,1333,1218,155,0],[2038,59,57,1308,1273,164,0],[2039,60,58,1307,1329,173,0],[2040,61,59,1306,1386,182,0],[2041,62,60,1307,1445,192,0],[2042,63,61,1159,1354,331,0],[2043,64,62,1007,1260,474,0],[2044,65,63,862,1162,622,0],[2045,66,64,722,1070,767,0],[2046,67,65,589,972,918,0],[2047,68,66,453,872,1073,0],[2048,69,67,339,790,1212,0],[2049,70,68,264,739,1321,0],[2050,71,69,186,687,1433,0],[2051,72,70,106,633,1549,0],[2052,73,71,23,577,1668,0],[2053,74,72,0,433,1791,0],[2054,75,73,0,359,1843,0],[2055,76,74,0,283,1897,0],[2056,77,75,0,203,1952,0],[2057,78,76,0,120,2009,0],[2058,79,77,0,34,2068,0],[2059,80,78,0,0,2086,0],[2060,81,79,0,0,2074,0],[2061,82,80,0,0,1855,0],[2062,83,81,0,0,1626,0],[2063,84,82,0,0,1171,0],[2064,85,83,0,0,912,0],[2065,86,84,0,0,640,0],[2066,87,85,0,0,582,0],[2067,88,86,0,0,521,0],[2068,89,87,0,0,458,0],[2069,90,88,0,0,392,0],[2070,91,89,0,0,323,0],[2071,92,90,0,0,252,0],[2072,93,91,0,0,177,0]]},{"id":"s3","name":"A retires 2036","desc":"Partner A stops after 2036 (age 57). Partner B keeps the base plan.","fiYear":2042,"coreFi":3314,"end":1244,"gapYear":null,"rows":[[2027,48,46,298,547,77,0],[2028,49,47,367,616,84,0],[2029,50,48,479,687,91,0],[2030,51,49,564,758,99,0],[2031,52,50,693,832,106,0],[2032,53,51,827,907,114,0],[2033,54,52,962,984,122,0],[2034,55,53,1318,1062,130,0],[2035,56,54,1468,1143,138,0],[2036,57,55,1736,1225,146,0],[2037,58,56,1686,1280,155,0],[2038,59,57,1670,1336,164,0],[2039,60,58,1678,1394,173,0],[2040,61,59,1686,1454,182,0],[2041,62,60,1696,1515,192,0],[2042,63,61,1558,1425,331,0],[2043,64,62,1415,1334,474,0],[2044,65,63,1280,1238,622,0],[2045,66,64,1150,1147,767,0],[2046,67,65,1028,1052,918,0],[2047,68,66,902,954,1073,0],[2048,69,67,799,874,1212,0],[2049,70,68,737,827,1320,0],[2050,71,69,672,779,1431,0],[2051,72,70,605,728,1546,0],[2052,73,71,535,677,1664,0],[2053,74,72,464,623,1785,0],[2054,75,73,401,641,1837,0],[2055,76,74,337,660,1891,0],[2056,77,75,293,653,1946,0],[2057,78,76,247,645,2003,0],[2058,79,77,200,637,2061,0],[2059,80,78,158,627,2121,0],[2060,81,79,115,617,2183,0],[2061,82,80,0,441,2246,0],[2062,83,81,0,120,2312,0],[2063,84,82,0,0,1985,0],[2064,85,83,0,0,1751,0],[2065,86,84,0,0,1505,0],[2066,87,85,0,0,1473,0],[2067,88,86,0,0,1439,0],[2068,89,87,0,0,1404,0],[2069,90,88,0,0,1367,0],[2070,91,89,0,0,1328,0],[2071,92,90,0,0,1287,0],[2072,93,91,0,0,1244,0]]},{"id":"s4","name":"B retires 2035","desc":"Partner B stops after 2035 (age 54). Partner A keeps the base plan.","fiYear":2040,"coreFi":3329,"end":973,"gapYear":null,"rows":[[2027,48,46,298,547,77,0],[2028,49,47,367,616,84,0],[2029,50,48,479,687,91,0],[2030,51,49,564,758,99,0],[2031,52,50,693,832,106,0],[2032,53,51,827,907,114,0],[2033,54,52,962,984,122,0],[2034,55,53,1318,1062,130,0],[2035,56,54,1468,1143,138,0],[2036,57,55,1656,1205,142,0],[2037,58,56,1693,1269,146,0],[2038,59,57,1765,1335,150,0],[2039,60,58,1862,1402,155,0],[2040,61,59,1726,1310,293,0],[2041,62,60,1589,1215,434,0],[2042,63,61,1449,1117,580,0],[2043,64,62,1304,1016,730,0],[2044,65,63,1166,911,887,0],[2045,66,64,1033,811,1039,0],[2046,67,65,908,706,1198,0],[2047,68,66,779,598,1361,0],[2048,69,67,671,506,1510,0],[2049,70,68,605,448,1627,0],[2050,71,69,537,388,1747,0],[2051,72,70,466,326,1871,0],[2052,73,71,393,262,1999,0],[2053,74,72,317,196,2131,0],[2054,75,73,251,202,2193,0],[2055,76,74,183,208,2257,0],[2056,77,75,119,206,2323,0],[2057,78,76,54,203,2391,0],[2058,79,77,0,184,2460,0],[2059,80,78,0,107,2532,0],[2060,81,79,0,27,2606,0],[2061,82,80,0,0,2427,0],[2062,83,81,0,0,2215,0],[2063,84,82,0,0,1779,0],[2064,85,83,0,0,1538,0],[2065,86,84,0,0,1286,0],[2066,87,85,0,0,1247,0],[2067,88,86,0,0,1206,0],[2068,89,87,0,0,1164,0],[2069,90,88,0,0,1119,0],[2070,91,89,0,0,1072,0],[2071,92,90,0,0,1024,0],[2072,93,91,0,0,973,0]]},{"id":"s5","name":"Both retire early","desc":"Partner A stops after 2036 and Partner B after 2035.","fiYear":2037,"coreFi":2866,"end":0,"gapYear":2065,"rows":[[2027,48,46,298,547,77,0],[2028,49,47,367,616,84,0],[2029,50,48,479,687,91,0],[2030,51,49,564,758,99,0],[2031,52,50,693,832,106,0],[2032,53,51,827,907,114,0],[2033,54,52,962,984,122,0],[2034,55,53,1318,1062,130,0],[2035,56,54,1468,1143,138,0],[2036,57,55,1656,1205,142,0],[2037,58,56,1479,1107,279,0],[2038,59,57,1334,1006,421,0],[2039,60,58,1186,902,566,0],[2040,61,59,1034,795,716,0],[2041,62,60,880,685,870,0],[2042,63,61,722,572,1029,0],[2043,64,62,560,455,1192,0],[2044,65,63,404,333,1362,0],[2045,66,64,252,217,1528,0],[2046,67,65,108,94,1701,0],[2047,68,66,0,0,1814,0],[2048,69,67,0,0,1756,0],[2049,70,68,0,0,1735,0],[2050,71,69,0,0,1712,0],[2051,72,70,0,0,1689,0],[2052,73,71,0,0,1664,0],[2053,74,72,0,0,1637,0],[2054,75,73,0,0,1609,0],[2055,76,74,0,0,1580,0],[2056,77,75,0,0,1549,0],[2057,78,76,0,0,1517,0],[2058,79,77,0,0,1483,0],[2059,80,78,0,0,1453,0],[2060,81,79,0,0,1421,0],[2061,82,80,0,0,1183,0],[2062,83,81,0,0,933,0],[2063,84,82,0,0,457,0],[2064,85,83,0,0,176,0],[2065,86,84,0,0,0,1],[2066,87,85,0,0,0,1],[2067,88,86,0,0,0,1],[2068,89,87,0,0,0,1],[2069,90,88,0,0,0,1],[2070,91,89,0,0,0,1],[2071,92,90,0,0,0,1],[2072,93,91,0,0,0,1]]}]</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const money = k => k <= 0 ? '$0' : k >= 1000 ? '$' + (k / 1000).toFixed(2) + 'M' : '$' + Math.round(k) + 'K';
+
+const TABS = [
+  ['Start Here', 'The dashboard: your position today, the what-if dropdown, shared assumptions and a calendar of which cells to update each January.'],
+  ['Net Worth', 'Every account by person: cash, taxable, 401(k), IRA, Roth, HSA, property, and rupee balances converted at one rate.'],
+  ['Cash Flow', 'Monthly take-home pay, bonuses, retirement contributions and spending by category. Sets the working-years baseline.'],
+  ['Goals', 'Dated events with Include or Exclude: home upgrade calculator, college, cars, weddings, mortgage payoff, plus 20 open rows.'],
+  ['Insurance', 'US life policies with cash values, premiums and their end year, death benefits for the survivor test, and an income annuity.'],
+  ['India Insurance', 'Policy maturities in rupees, a premium calendar, and a ledger that pays premiums and trips from India cash before sending the rest to the US.'],
+  ['Outlook', 'The engine: 46 rows, one per year, with income, spending, tax, withdrawals and balances for each account.'],
+  ['Retirement Detail', 'What-if cases, raises, healthcare phases, long-term care, Social Security rules, tax tables, Roth conversions and the survivor test.'],
+  ['Visual Summary', 'Eight charts that read straight from the other sheets: assets, cash flow, spending mix, and the portfolio over time.']
+];
+const FEATS = [
+  ['Roth conversions', 'In the low-income years after work stops, it converts traditional money to Roth up to the top of a bracket you pick, so required withdrawals later push you into a lower bracket.'],
+  ['Required withdrawals', 'From age 75, using the IRS Uniform Lifetime table, taxed with your other income.'],
+  ['Social Security, realistically', 'Claiming ages from 62 to 70, a switch for the projected trust-fund cut, lower benefits if you stop work early, and the survivor switch to the larger benefit.'],
+  ['Healthcare by phase', 'Employer plan while working, a costly bridge until Medicare at 65, then Medicare, each growing faster than general inflation.'],
+  ['Survivor test', 'Pick who dies first and when: pay, premiums and healthcare stop, life insurance pays out, and single tax brackets apply.'],
+  ['Long-term care', 'A start age, a number of years and a yearly cost per person, added on top of everything else.'],
+  ['India alongside the US', 'Rupee maturities, premiums and local trip costs are handled in India first. Only shortfalls and transfers touch your US savings.'],
+  ['Checks before results', 'Readiness cells on each sheet name what is missing. The forecast stays blank until inputs are complete, so a half-filled plan cannot look finished.']
+];
+const FACTS = [
+  ['Ages in 2026', '47 and 45'],
+  ['Last paychecks (base plan)', '2039 and 2041'],
+  ['Take-home pay, both', '$242K a year'],
+  ['Living costs today', '$144K a year'],
+  ['Savings and retirement accounts', '$785K'],
+  ['Home and second home', '$850K and $300K'],
+  ['Retirement budget', '$9,500 a month, plus healthcare'],
+  ['India policies', 'Six active, largest pays INR 1.5 crore in 2036'],
+  ['Returns and inflation', '5.5% taxable, 6% retirement, 3% inflation'],
+  ['Long-term care', '3 years each from age 82']
+];
+$('tabs').innerHTML = TABS.map(([t, d]) => `<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join('');
+$('feats').innerHTML = FEATS.map(([t, d]) => `<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join('');
+$('facts').innerHTML = FACTS.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+
+let cur = 0, hover = -1;
+const base = D[0];
+$('seg').innerHTML = D.map((s, i) => `<button type="button" id="case-${s.id}" data-i="${i}" aria-pressed="${i === 0}">${s.name}</button>`).join('');
+$('seg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  cur = +b.dataset.i; hover = -1;
+  for (const x of $('seg').children) x.setAttribute('aria-pressed', x === b);
+  render();
+});
+
+const svg = $('svg'), tip = $('tip'), NS = 'http://www.w3.org/2000/svg';
+const Y0 = 2027, Y1 = 2072;
+const maxK = Math.ceil(Math.max(...D.flatMap(s => s.rows.map(r => r[3] + r[4] + r[5]))) / 1000) * 1000;
+let geo = null;
+
+function figures() {
+  const s = D[cur];
+  $('desc').textContent = s.desc;
+  const last = s.rows[s.rows.length - 1];
+  $('figs').innerHTML =
+    `<div class="fig"><span>Savings when both have stopped work (${s.fiYear})</span><b>${money(s.coreFi)}</b></div>` +
+    `<div class="fig"><span>Does the money last to ${Y1}?</span><b class="${s.gapYear ? 'bad' : ''}">${s.gapYear ? 'Runs out in ' + s.gapYear : 'Yes'}</b></div>` +
+    `<div class="fig"><span>Left at the end, ages ${last[1]} and ${last[2]}</span><b>${money(s.end)}</b></div>`;
+  $('baseKey').hidden = cur === 0;
+  $('rows').innerHTML = s.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]} / ${r[2]}</td><td>${money(r[3])}</td><td>${money(r[4])}</td><td>${money(r[5])}</td><td>${r[6] ? 'Unfunded' : money(r[3] + r[4] + r[5])}</td></tr>`).join('');
+}
+
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  svg.appendChild(n); return n;
+}
+
+function draw() {
+  const w = svg.clientWidth || 600;
+  const h = Math.round(Math.max(240, Math.min(380, w * 0.56)));
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('height', h);
+  svg.textContent = '';
+  const m = { l: 46, r: 12, t: 26, b: 28 };
+  const X = y => m.l + (y - Y0) / (Y1 - Y0) * (w - m.l - m.r);
+  const Y = k => h - m.b - k / maxK * (h - m.t - m.b);
+  const s = D[cur], R = s.rows;
+  geo = { X, Y, m, w, h };
+
+  for (let k = 0; k <= maxK; k += 1000) {
+    el('line', { x1: m.l, x2: w - m.r, y1: Y(k), y2: Y(k), stroke: 'var(--line)', 'stroke-width': 1 });
+    el('text', { x: m.l - 8, y: Y(k) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--mute)' }, k ? '$' + k / 1000 + 'M' : '$0');
+  }
+  const step = w < 460 ? 10 : 5;
+  for (let y = 2030; y <= Y1; y += step)
+    el('text', { x: X(y), y: h - 8, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--mute)' }, y);
+
+  if (s.gapYear) {
+    el('rect', { x: X(s.gapYear), y: m.t, width: X(Y1) - X(s.gapYear), height: h - m.t - m.b, fill: 'var(--crit)', opacity: .1 });
+  }
+
+  const stacks = R.map(r => [0, r[3], r[3] + r[4], r[3] + r[4] + r[5]]);
+  const cols = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
+  const names = ['Taxable', 'Traditional', 'Roth'];
+  for (let j = 0; j < 3; j++) {
+    const top = R.map((r, i) => `${X(r[0]).toFixed(1)},${Y(stacks[i][j + 1]).toFixed(1)}`);
+    const bot = R.map((r, i) => `${X(r[0]).toFixed(1)},${Y(stacks[i][j]).toFixed(1)}`).reverse();
+    el('path', { d: 'M' + top.join('L') + 'L' + bot.join('L') + 'Z', fill: cols[j], stroke: 'var(--panel)', 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
+  }
+  for (let j = 0; j < 3; j++) {
+    let bi = -1, bt = 0;
+    R.forEach((r, i) => { const t = Y(stacks[i][j]) - Y(stacks[i][j + 1]); if (i > 3 && i < R.length - 4 && t > bt) { bt = t; bi = i; } });
+    if (bt >= 20) {
+      el('text', { x: X(R[bi][0]), y: (Y(stacks[bi][j]) + Y(stacks[bi][j + 1])) / 2 + 4, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: 'var(--ink)', stroke: 'var(--panel)', 'stroke-width': 3, 'paint-order': 'stroke' }, names[j]);
+    }
+  }
+
+  if (cur !== 0) {
+    const pts = base.rows.map(r => `${X(r[0]).toFixed(1)},${Y(r[3] + r[4] + r[5]).toFixed(1)}`).join(' ');
+    el('polyline', { points: pts, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+  }
+
+  const fx = X(s.fiYear);
+  el('line', { x1: fx, x2: fx, y1: m.t - 6, y2: h - m.b, stroke: 'var(--ink)', 'stroke-width': 1, opacity: .55 });
+  const right = fx < w - 170;
+  el('text', { x: right ? fx + 6 : fx - 6, y: m.t - 10, 'text-anchor': right ? 'start' : 'end', 'font-size': 12, fill: 'var(--ink)' }, 'Both stopped work ' + s.fiYear);
+  if (s.gapYear) {
+    el('text', { x: w - m.r - 4, y: m.t + 16, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 600, fill: 'var(--crit)' }, 'Unfunded from ' + s.gapYear);
+  }
+
+  if (hover >= 0) {
+    const r = R[hover], hx = X(r[0]);
+    el('line', { x1: hx, x2: hx, y1: m.t, y2: h - m.b, stroke: 'var(--ink)', 'stroke-width': 1 });
+    el('circle', { cx: hx, cy: Y(stacks[hover][3]), r: 4, fill: 'var(--ink)', stroke: 'var(--panel)', 'stroke-width': 2 });
+  }
+  el('rect', { x: m.l, y: 0, width: w - m.l - m.r, height: h, fill: 'transparent', id: 'hit' });
+}
+
+function showTip() {
+  if (hover < 0 || !geo) { tip.style.display = 'none'; return; }
+  const r = D[cur].rows[hover];
+  const row = (c, n, v) => `<div class="r"><span><i style="background:${c}"></i>${n}</span><span>${money(v)}</span></div>`;
+  tip.innerHTML = `<b>${r[0]}</b> <span style="color:var(--mute)">ages ${r[1]} / ${r[2]}</span>` +
+    row('var(--s3)', 'Roth', r[5]) + row('var(--s2)', 'Traditional', r[4]) + row('var(--s1)', 'Taxable', r[3]) +
+    `<div class="r" style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><b>Total</b><b>${r[6] ? 'Unfunded' : money(r[3] + r[4] + r[5])}</b></div>`;
+  tip.style.display = 'block';
+  const box = $('chartBox').clientWidth, sx = svg.clientWidth / geo.w;
+  const px = geo.X(r[0]) * sx + 6, tw = tip.offsetWidth;
+  let left = px + 12;
+  if (left + tw > box - 4) left = px - tw - 12;
+  tip.style.left = Math.max(4, left) + 'px';
+  tip.style.top = '18px';
+}
+
+function pick(clientX) {
+  const b = svg.getBoundingClientRect(), x = (clientX - b.left) / b.width * geo.w;
+  const y = Math.round(Y0 + (x - geo.m.l) / (geo.w - geo.m.l - geo.m.r) * (Y1 - Y0));
+  hover = Math.max(0, Math.min(D[cur].rows.length - 1, y - Y0));
+  draw(); showTip();
+}
+svg.addEventListener('pointermove', e => pick(e.clientX));
+svg.addEventListener('pointerdown', e => pick(e.clientX));
+svg.addEventListener('pointerleave', () => { hover = -1; draw(); showTip(); });
+svg.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const n = D[cur].rows.length;
+  hover = hover < 0 ? 0 : Math.max(0, Math.min(n - 1, hover + (e.key === 'ArrowRight' ? 1 : -1)));
+  draw(); showTip();
+});
+svg.addEventListener('blur', () => { hover = -1; draw(); showTip(); });
+
+function render() { figures(); draw(); showTip(); }
+const chartRO = new ResizeObserver(() => { draw(); showTip(); });
+chartRO.observe(svg);
+render();
+
+}
+</script>
+</body>
+</html>

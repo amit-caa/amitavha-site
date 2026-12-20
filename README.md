@@ -9,3 +9,9 @@ Any push to `main` auto-deploys. Custom domain: `amitavha.com`.
 
 ## Edit
 Edit `index.html` and push. That's it.
+
+## Pages
+- `/` is `index.html`.
+- `/planner/` is `planner/index.html`, the Household Financial Planner page.
+  Its download, `planner/Household_Financial_Planner_Sample.xlsx`, holds
+  invented sample data only.
