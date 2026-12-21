@@ -115,6 +115,10 @@
     .lead { font-size: 1.05rem; font-weight: 300; color: var(--text-secondary); margin-top: 20px; }
     .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 16px; }
     .fine { font-size: 0.85rem; color: var(--text-muted); }
+    .pwnote { display: flex; align-items: flex-start; gap: 8px; font-size: 0.9rem; color: var(--text-secondary); margin: 0 0 12px; }
+    .pwnote svg { flex: none; margin-top: 3px; color: var(--accent-blue-bright); }
+    .pwnote a { color: var(--accent-blue-bright); text-underline-offset: 3px; }
+    .pwnote a:hover { color: var(--text-primary); }
     .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin-top: 28px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
     .stats div { text-align: center; }
     .stats b { display: block; font-size: 2rem; font-weight: 700; color: var(--accent-blue); line-height: 1; margin-bottom: 7px; }
@@ -183,6 +187,7 @@
     ul.lim li b { display: block; color: var(--text-primary); font-weight: 600; margin-bottom: 4px; }
     .closing .wrap { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     .closing p { margin: 0; color: var(--text-secondary); }
+    .closing .pwnote { margin-top: 10px; }
 
     /* Footer (matches home page) */
     footer { border-top: 1px solid var(--border); padding: 40px 0; }
@@ -210,7 +215,7 @@
       <div class="nav-links">
         <a href="#how">How it works</a><a href="#inside">What's inside</a><a href="#start">Get started</a><a href="#limits">Limits</a>
       </div>
-      <a class="btn small dl" href="Household_Financial_Planner_Sample.xlsx" download>Download</a>
+      <a class="btn small dl" href="Household_Financial_Planner_Sample.xlsx" download title="Password-protected. Message me on LinkedIn for the password.">Download</a>
     </div>
   </nav>
 
@@ -224,6 +229,7 @@
         <a class="btn dl" href="Household_Financial_Planner_Sample.xlsx" download>Download the spreadsheet</a>
         <a class="btn ghost" href="#how">See how it works</a>
       </div>
+      <p class="pwnote"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>The file is password-protected. <a href="https://linkedin.com/in/amitavha" target="_blank" rel="noopener noreferrer">Message me on LinkedIn</a> for the password.</span></p>
       <p class="fine" id="dlnote">Excel workbook, about 160 KB. It opens filled with an invented sample household so you can explore before typing your own numbers.</p>
       <p class="fine">No sign-up, no add-ins, no macros. Your numbers stay in your own copy of the file.</p>
       <div class="stats">
@@ -297,7 +303,7 @@
       <h2>Put in your own numbers in an evening</h2>
       <p class="intro">Have last month's statements and your Social Security estimates from ssa.gov nearby.</p>
       <ol class="go">
-        <li><b>Save one master copy</b><span>Keep it in your personal OneDrive, Google Drive or iCloud, not an employer account. Save a dated backup before big edits.</span></li>
+        <li><b>Save one master copy</b><span>Keep it in your personal OneDrive, Google Drive or iCloud, not an employer account. Save a dated backup before big edits. Your copy keeps the download's password until you change or remove it in Excel.</span></li>
         <li><b>Start Here: set the shared assumptions</b><span>Inflation, pay growth, returns, the rupee rate and the year the projection starts (rows 54 to 63).</span></li>
         <li><b>Net Worth and Cash Flow: replace the sample</b><span>Account balances by person, monthly take-home pay, retirement contributions and monthly spending by category.</span></li>
         <li><b>Insurance and India Insurance</b><span>Cash values, premiums and the last premium year for each policy. India maturities go in rupees with a payout date.</span></li>
@@ -333,7 +339,10 @@
 
 <section class="band closing">
   <div class="wrap">
-    <p>Free to use and share. The download is filled with invented sample data; replace it with your own. Not financial, tax or legal advice.</p>
+    <div>
+      <p>Free to use and share. The download is filled with invented sample data; replace it with your own. Not financial, tax or legal advice.</p>
+      <p class="pwnote"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>The file is password-protected. <a href="https://linkedin.com/in/amitavha" target="_blank" rel="noopener noreferrer">Message me on LinkedIn</a> for the password.</span></p>
+    </div>
     <a class="btn dl" href="Household_Financial_Planner_Sample.xlsx" download>Download the spreadsheet</a>
   </div>
 </section>

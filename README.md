@@ -14,4 +14,6 @@ Edit `index.html` and push. That's it.
 - `/` is `index.html`.
 - `/planner/` is `planner/index.html`, the Household Financial Planner page.
   Its download, `planner/Household_Financial_Planner_Sample.xlsx`, holds
-  invented sample data only.
+  invented sample data only. The file has an Excel open password
+  (AES-256 encryption); visitors ask Amit for it on LinkedIn. Never commit
+  the password or an unencrypted copy of the workbook.
